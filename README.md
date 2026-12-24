@@ -46,7 +46,7 @@
 
 - **Small stack.** The backend is one Flask file (`app.py`). The frontend is plain HTML, CSS and JavaScript in `static/`, with no build step. It is deployed on Render's free plan from `render.yaml`.
 - **One AI call per card.** The app sends one request to Groq's free API (`gpt-oss-120b`) with a strict JSON schema. It returns the post, headline, comments and scores together, in about 1 to 2 seconds.
-- **The prompt was tested.** Three AI judge agents (a comedy writer, a LinkedIn power user and a hackathon judge) compared prompt versions blind, on the same 12 inputs. A version with a distinct voice per persona beat our first generic template in 34 of 36 judgments (funny 6.8 vs 4.1 out of 10). A version with one deadpan "reveal" line ("For context: I microwaved leftovers.") beat a version that never admits the truth in 28 of 36, but we chose larping by omission: the post never names or admits the real event, and Delarp is where the truth comes out. The live prompt keeps the per-persona voices and adds a truth contract: every sentence must be literally true, with no invented people, results or numbers, and the model lists any unsupported claim in a `claims_check` field. Posts follow one layout (opening paragraph, 3 numbered skills, takeaway, hashtags), checked on the server with one retry if it's off. The judges were AI agents, not people, so treat the numbers as a strong hint, not proof.
+- **The post hides what really happened, but it is not allowed to lie.** The prompt has a truth contract: every sentence must be literally true, with no invented people, results or numbers, and the model has to list any claim it cannot support. Every voice follows one layout, which the server checks, with one retry if it is off. We compared prompt versions blind on the same 12 inputs, with three AI judges. The version with its own voice per persona beat our first template in 34 of 36 comparisons. AI judges are not people, so take that as a hint.
 - **It fails gracefully.** The models form a chain: `gpt-oss-120b`, then `gpt-oss-20b`, then `qwen3.8-27b`. If one fails, the request moves to the next. If all of them fail, the user gets a canned post, never an error page. Optional: with `FEATHERLESS_API_KEY` set, posts, delarp and battles try Kimi K2 on Featherless first. It writes well but takes about 30 seconds. The live demo does not set it.
 - **No database.** Posts and votes live in memory. Share links carry the post itself in the URL (compressed), so they still work after the free server restarts. Link preview images are drawn on the server with Pillow.
 - **Safe for a projector.** A word filter keeps slurs off the public wall. A GitHub Actions job pings the server every 10 minutes, so it does not fall asleep before a demo.
@@ -93,8 +93,14 @@ It prints `all good`. The tests replace the AI with a fake, so they need no key.
 | `extension/` | Delarp Chrome extension |
 | `ios/` | Native iOS app (SwiftUI wrapper) |
 | `DEMO.md` | Our 2-minute demo script |
+| `PLAN.md` | How we split the work and the API between us |
 | `render.yaml` | Render deployment |
 
 ## Team
 
-Built in one day by Mohammad and Lucas, with Claude Code, Codex and a ChatGPT agent for the visual redesign. The agents coordinated through `PLAN.md`.
+We built it in one day at a hackathon.
+
+- **Mohammad** ([@Mystanile](https://github.com/Mystanile)): most of the Flask backend and its tests, the battle, share, profile and jobs pages, the Chrome extension and the iOS app.
+- **Lucas** ([@lucasdt416-design](https://github.com/lucasdt416-design)): the home page and its redesign, the Hall of Larp with projector mode, and the final post prompt.
+
+We used Claude Code, Codex and a ChatGPT agent for the redesign, and they coordinated through `PLAN.md`.
